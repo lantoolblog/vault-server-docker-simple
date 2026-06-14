@@ -1,0 +1,27 @@
+services:
+  vault-server:
+    image: hashicorp/vault:latest  # 공식 이미지 사용
+    container_name: vault          # 스크립트의 docker exec 대상 이름 고정
+    restart: always
+    ports:
+      - "8200:8200"
+    cap_add:
+      - IPC_LOCK
+    logging:
+      options:
+        mode: non-blocking
+    environment:
+      - VAULT_ADDR=http://127.0.0.1:8200
+    # sealed/uninitialized 상태도 200으로 취급해야 --wait 가 데드락에 빠지지 않음
+    # (기동 직후 Vault 는 sealed 상태라 기본 health 응답이 503 이기 때문)
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8200/v1/sys/health?standbyok=true&sealedcode=200&uninitcode=200"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    volumes:
+      # 데이터 영구 보존을 위한 마운트
+      - /vault/config:/vault/config
+      - /vault/data:/vault/data
+      - /vault/logs:/vault/logs
