@@ -1,7 +1,7 @@
 services:
   vault-server:
     image: hashicorp/vault:latest  # 공식 이미지 사용
-    container_name: vault          # 스크립트의 docker exec 대상 이름 고정
+    container_name: vault-server          # 스크립트의 docker exec 대상 이름 고정
     restart: always
     ports:
       - "8200:8200"
