@@ -25,3 +25,4 @@ services:
       - /vault/config:/vault/config
       - /vault/data:/vault/data
       - /vault/logs:/vault/logs
+    command: server
