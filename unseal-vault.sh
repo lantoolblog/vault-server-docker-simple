@@ -2,7 +2,12 @@
 set -e
 . ./service.properties
 # Unseal 키 로드 (UNSEAL_KEY_1 ~ 3)
-. ./unseal-keys.properties
+if [ ! -f "$HOME/.vault/unseal-keys.properties" ]; then
+    echo "[ERROR] 필수 파일이 없습니다: $HOME/.vault/unseal-keys.properties"
+    echo "자동 Unseal을 위해 키 파일을 먼저 생성해 주세요."
+    exit 1
+fi
+. $HOME/.vault/unseal-keys.properties
 
 echo "[INFO] Vault Unseal 진행 중..."
 if docker exec -i "${CONTAINER_NAME}" sh -c "
